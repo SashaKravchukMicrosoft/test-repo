@@ -1,0 +1,44 @@
+name: Build macOS App
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+
+    steps:
+      # 1️⃣ Clone repository
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2️⃣ Set up Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 3️⃣ Install dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ./code-stats-parser/requirements.txt
+
+      # 4️⃣ Build macOS executable
+      - name: Build macOS executable
+        run: |
+          pip install pyinstaller
+          pyinstaller --onefile ./code-stats-parser/visual-parser.py --name ACDC
+
+      # 5️⃣ List built files
+      - name: List dist files
+        run: ls -lh dist
+
+      # 6️⃣ Upload built binary as artifact
+      - name: Upload macOS build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ACDC_macos
+          path: dist/ACDC

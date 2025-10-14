@@ -26,11 +26,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r ./code-stats-parser/requirements.txt
 
-      # 4️⃣ Build macOS executable
-      - name: Build macOS executable
+      # 4️⃣ Build macOS App
+      - name: Build macOS App
         run: |
           pip install pyinstaller
-          pyinstaller --onefile ./code-stats-parser/visual-parser.py --name ACDC
+          pyinstaller --onefile --windowed \
+            --name ACDC \
+            ./code-stats-parser/visual-parser.py
 
       # 5️⃣ List built files
       - name: List dist files

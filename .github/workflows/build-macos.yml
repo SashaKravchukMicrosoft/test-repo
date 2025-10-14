@@ -26,21 +26,30 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r ./code-stats-parser/requirements.txt
 
-      # 4️⃣ Build macOS App
-      - name: Build macOS App
+      # 4️⃣ Build macOS .app (GUI, no console)
+      - name: Build macOS .app
         run: |
           pip install pyinstaller
-          pyinstaller --onefile --windowed \
+          pyinstaller --windowed \
             --name ACDC \
             ./code-stats-parser/visual-parser.py
 
-      # 5️⃣ List built files
-      - name: List dist files
-        run: ls -lh dist
+      # 5️⃣ Verify .app structure
+      - name: List build output
+        run: ls -R dist
 
-      # 6️⃣ Upload built binary as artifact
-      - name: Upload macOS build
+      # 6️⃣ Package .app with config, license, and manual into ZIP
+      - name: Create zip archive
+        run: |
+          mkdir -p release
+          cp default.config USER_MANUAL.md LICENSE.txt release/ || true
+          cp -R dist/ACDC.app release/
+          cd release
+          zip -r ACDC_macos.zip ACDC.app USER_MANUAL.md LICENSE.txt default.config
+
+      # 7️⃣ Upload final ZIP as artifact
+      - name: Upload packaged zip
         uses: actions/upload-artifact@v4
         with:
-          name: ACDC_macos
-          path: dist/ACDC
+          name: ACDC_macos_app
+          path: release/ACDC_macos.zip
